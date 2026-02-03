@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Meeting Notes Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f9fafb;
+            color: #111827;
+            line-height: 1.6;
+        }
+
+        h1 {
+            color: #2563EB;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            margin-bottom: 30px;
+        }
+
+        .input-section {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-section h2 {
+            margin-bottom: 16px;
+            color: #374151;
+            font-size: 1.25rem;
+        }
+
+        input[type="file"] {
+            margin-bottom: 12px;
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #2563EB;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        button {
+            background: #2563EB;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 12px;
+            transition: background 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            color: #2563EB;
+            padding: 16px;
+            text-align: center;
+            display: none;
+            background: white;
+            border-radius: 8px;
+            margin: 20px 0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .loading::before {
+            content: "⏳ ";
+            margin-right: 8px;
+        }
+
+        .error {
+            color: #dc2626;
+            padding: 12px 16px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 4px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .error::before {
+            content: "⚠️ ";
+            margin-right: 8px;
+        }
+
+        .results {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            display: none;
+            margin-top: 20px;
+        }
+
+        .results h2 {
+            color: #111827;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .results h3 {
+            color: #374151;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e5e7eb;
+            font-size: 1.125rem;
+        }
+
+        .results h3:first-of-type {
+            margin-top: 0;
+        }
+
+        .summary-text {
+            padding: 12px 0;
+            line-height: 1.7;
+            color: #374151;
+        }
+
+        .action-items-list,
+        .decisions-list,
+        .followups-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .action-item {
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            border-left: 3px solid #2563EB;
+        }
+
+        .action-item strong {
+            color: #111827;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .action-item .meta {
+            color: #6b7280;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .action-item .meta:not(:last-child) {
+            margin-bottom: 2px;
+        }
+
+        .decision-item,
+        .followup-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #f3f4f6;
+            color: #374151;
+        }
+
+        .decision-item:last-child,
+        .followup-item:last-child {
+            border-bottom: none;
+        }
+
+        .empty-state {
+            color: #9ca3af;
+            font-style: italic;
+            padding: 12px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Smart Meeting Notes Generator</h1>
+    <p class="subtitle">Transform your meeting transcripts into structured, actionable notes</p>
+
+    <div class="input-section">
+        <h2>📝 Paste Meeting Notes</h2>
+        <textarea id="textInput" placeholder="Paste your meeting transcript here..."></textarea>
+        <button id="analyzeTextBtn" onclick="analyzeText()">Analyze Text</button>
+    </div>
+
+    <div class="input-section">
+        <h2>📁 Upload File</h2>
+        <input type="file" id="fileInput" accept=".txt,.md,.docx">
+        <button id="analyzeFileBtn" onclick="analyzeFile()">Analyze File</button>
+    </div>
+
+    <div id="loading" class="loading">Processing your meeting notes... This may take 10-30 seconds.</div>
+    <div id="error" class="error"></div>
+    <div id="results" class="results"></div>
+
+    <script>
+        // Analyze text from textarea
+        async function analyzeText() {
+            const text = document.getElementById('textInput').value.trim();
+            
+            if (!text) {
+                showError('Please enter some text to analyze');
+                return;
+            }
+            
+            if (text.length < 10) {
+                showError('Text must be at least 10 characters long');
+                return;
+            }
+
+            setLoading(true);
+            hideError();
+            hideResults();
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || data.error || 'Failed to analyze text');
+                }
+
+                displayResults(data);
+            } catch (error) {
+                showError(error.message || 'An error occurred while processing your request');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Analyze file upload
+        async function analyzeFile() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showError('Please select a file to upload');
+                return;
+            }
+
+            setLoading(true);
+            hideError();
+            hideResults();
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const response = await fetch('/api/analyze-file', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || data.error || 'Failed to analyze file');
+                }
+
+                displayResults(data);
+            } catch (error) {
+                showError(error.message || 'An error occurred while processing your file');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Display results
+        function displayResults(data) {
+            // Handle both response formats: {data: {...}} or direct {...}
+            const results = data.data || data;
+            
+            // Check for error in response
+            if (results.error) {
+                showError(results.error || 'An error occurred during analysis');
+                return;
+            }
+
+            let html = '<h2>✓ Meeting Notes Processed Successfully</h2>';
+
+            // Summary section
+            html += '<h3>📋 Summary</h3>';
+            if (results.summary && results.summary.trim()) {
+                html += `<div class="summary-text">${escapeHtml(results.summary)}</div>`;
+            } else {
+                html += '<div class="empty-state">No summary available</div>';
+            }
+
+            // Action Items section
+            html += '<h3>✅ Action Items</h3>';
+            if (results.action_items && results.action_items.length > 0) {
+                html += '<ul class="action-items-list">';
+                results.action_items.forEach(item => {
+                    html += '<li class="action-item">';
+                    html += `<strong>${escapeHtml(item.task || 'Untitled task')}</strong>`;
+                    if (item.owner) {
+                        html += `<div class="meta">Owner: ${escapeHtml(item.owner)}</div>`;
+                    }
+                    if (item.due_date) {
+                        html += `<div class="meta">Due Date: ${escapeHtml(item.due_date)}</div>`;
+                    }
+                    html += '</li>';
+                });
+                html += '</ul>';
+            } else {
+                html += '<div class="empty-state">No action items found</div>';
+            }
+
+            // Decisions section
+            html += '<h3>🎯 Decisions</h3>';
+            if (results.decisions && results.decisions.length > 0) {
+                html += '<ul class="decisions-list">';
+                results.decisions.forEach(decision => {
+                    html += `<li class="decision-item">${escapeHtml(decision)}</li>`;
+                });
+                html += '</ul>';
+            } else {
+                html += '<div class="empty-state">No decisions found</div>';
+            }
+
+            // Follow-ups section
+            html += '<h3>📌 Follow-ups</h3>';
+            if (results.follow_ups && results.follow_ups.length > 0) {
+                html += '<ul class="followups-list">';
+                results.follow_ups.forEach(followup => {
+                    html += `<li class="followup-item">${escapeHtml(followup)}</li>`;
+                });
+                html += '</ul>';
+            } else {
+                html += '<div class="empty-state">No follow-ups found</div>';
+            }
+
+            document.getElementById('results').innerHTML = html;
+            document.getElementById('results').style.display = 'block';
+        }
+
+        // Utility functions
+        function setLoading(loading) {
+            const loadingEl = document.getElementById('loading');
+            const textBtn = document.getElementById('analyzeTextBtn');
+            const fileBtn = document.getElementById('analyzeFileBtn');
+            
+            loadingEl.style.display = loading ? 'block' : 'none';
+            textBtn.disabled = loading;
+            fileBtn.disabled = loading;
+        }
+
+        function showError(message) {
+            const errorEl = document.getElementById('error');
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+
+        function hideResults() {
+            document.getElementById('results').style.display = 'none';
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) {
+                return '';
+            }
+            const div = document.createElement('div');
+            div.textContent = String(text);
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
