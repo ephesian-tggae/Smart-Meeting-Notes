@@ -11,6 +11,11 @@ A FastAPI web application that analyzes meeting transcripts and extracts structu
   - Action items with owners and deadlines
   - Decisions with context and rationale
   - Follow-up items
+- **Export functionality:**
+  - Export to Markdown (.md) - formatted meeting notes
+  - Export to JSON (.json) - structured data for integrations
+  - Export to PDF (.pdf) - shareable document format
+  - Copy to clipboard - quick sharing
 - Clean, simple web interface
 - RESTful API endpoints
 
@@ -85,6 +90,29 @@ Analyze meeting transcript from uploaded file.
 
 **Response:** Same as `/api/analyze`
 
+### POST /api/export/markdown
+Export meeting notes as Markdown file.
+
+**Request:** JSON body with `AnalyzeResponse` format (from `/api/analyze`)
+
+**Response:** Markdown file download
+
+### POST /api/export/json
+Export meeting notes as JSON file.
+
+**Request:** JSON body with `AnalyzeResponse` format (from `/api/analyze`)
+
+**Response:** JSON file download
+
+### POST /api/export/pdf
+Export meeting notes as PDF file.
+
+**Request:** JSON body with `AnalyzeResponse` format (from `/api/analyze`)
+
+**Response:** PDF file download
+
+**Note:** PDF export requires `reportlab` to be installed on the server.
+
 ## Project Structure
 
 ```
@@ -105,3 +133,6 @@ meeting-notes/
 - Python 3.8+
 - FastAPI
 - Together.ai API key (for LLM processing)
+- reportlab (for PDF export functionality)
+
+All dependencies are listed in `requirements.txt` and will be installed automatically when you run `pip install -r requirements.txt`.

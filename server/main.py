@@ -5,7 +5,7 @@ Analyzes meeting transcripts and extracts structured information
 
 from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any, Literal
@@ -15,6 +15,22 @@ import re
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+from datetime import datetime
+import markdown
+from io import BytesIO
+
+# Optional PDF support - import only if available
+try:
+    from reportlab.lib.pagesizes import letter, A4
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.units import inch
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
+    from reportlab.lib.enums import TA_LEFT
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    PDF_AVAILABLE = True
+except ImportError:
+    PDF_AVAILABLE = False
 
 # Load environment variables
 load_dotenv()
@@ -405,6 +421,234 @@ async def analyze_file(file: UploadFile = File(...)):
     except Exception as e:
         raise HTTPException(
             status_code=500, detail=f"Error processing file: {str(e)}")
+
+
+# Export Functions
+def generate_markdown(data: Dict[str, Any]) -> str:
+    """Generate Markdown format from meeting notes data"""
+    md = f"# Meeting Notes\n\n"
+    md += f"*Generated on {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}*\n\n"
+
+    # Summary
+    if data.get("summary"):
+        md += f"## Summary\n\n{data['summary']}\n\n"
+
+    # Action Items
+    if data.get("action_items") and len(data["action_items"]) > 0:
+        md += "## Action Items\n\n"
+        for item in data["action_items"]:
+            md += f"- **{item.get('task', 'Untitled task')}**"
+            if item.get("owner"):
+                md += f" *(Owner: {item['owner']})*"
+            if item.get("due_date"):
+                md += f" *(Due: {item['due_date']})*"
+            md += "\n"
+        md += "\n"
+
+    # Decisions
+    if data.get("decisions") and len(data["decisions"]) > 0:
+        md += "## Decisions\n\n"
+        for decision in data["decisions"]:
+            md += f"- {decision}\n"
+        md += "\n"
+
+    # Follow-ups
+    if data.get("follow_ups") and len(data["follow_ups"]) > 0:
+        md += "## Follow-ups\n\n"
+        for followup in data["follow_ups"]:
+            md += f"- {followup}\n"
+        md += "\n"
+
+    return md
+
+
+def generate_pdf(data: Dict[str, Any]) -> bytes:
+    """Generate PDF format from meeting notes data using reportlab"""
+    if not PDF_AVAILABLE:
+        raise Exception(
+            "reportlab is not installed. Please install it with: pip install reportlab")
+
+    try:
+        # Create a BytesIO buffer to hold the PDF
+        pdf_buffer = BytesIO()
+        
+        # Create the PDF document
+        doc = SimpleDocTemplate(
+            pdf_buffer,
+            pagesize=A4,
+            rightMargin=72,
+            leftMargin=72,
+            topMargin=72,
+            bottomMargin=18
+        )
+        
+        # Container for the 'Flowable' objects
+        story = []
+        
+        # Define styles
+        styles = getSampleStyleSheet()
+        
+        # Custom styles
+        title_style = ParagraphStyle(
+            'CustomTitle',
+            parent=styles['Heading1'],
+            fontSize=24,
+            textColor='#2563EB',
+            spaceAfter=30,
+            alignment=TA_LEFT
+        )
+        
+        heading_style = ParagraphStyle(
+            'CustomHeading',
+            parent=styles['Heading2'],
+            fontSize=16,
+            textColor='#374151',
+            spaceAfter=12,
+            spaceBefore=20,
+            alignment=TA_LEFT
+        )
+        
+        normal_style = ParagraphStyle(
+            'CustomNormal',
+            parent=styles['Normal'],
+            fontSize=11,
+            leading=14,
+            spaceAfter=12,
+            alignment=TA_LEFT
+        )
+        
+        # Title
+        story.append(Paragraph("Meeting Notes", title_style))
+        story.append(Paragraph(
+            f"<i>Generated on {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</i>",
+            styles['Normal']
+        ))
+        story.append(Spacer(1, 0.3*inch))
+        
+        # Summary section
+        if data.get("summary") and data["summary"].strip():
+            story.append(Paragraph("Summary", heading_style))
+            story.append(Paragraph(_escape_html(data["summary"]), normal_style))
+            story.append(Spacer(1, 0.2*inch))
+        
+        # Action Items section
+        if data.get("action_items") and len(data["action_items"]) > 0:
+            story.append(Paragraph("Action Items", heading_style))
+            for item in data["action_items"]:
+                task = item.get('task', 'Untitled task')
+                owner = item.get('owner', '')
+                due_date = item.get('due_date', '')
+                
+                item_text = f"<b>{_escape_html(task)}</b>"
+                if owner:
+                    item_text += f" <i>(Owner: {_escape_html(owner)})</i>"
+                if due_date:
+                    item_text += f" <i>(Due: {_escape_html(due_date)})</i>"
+                
+                story.append(Paragraph(item_text, normal_style))
+                story.append(Spacer(1, 0.1*inch))
+            story.append(Spacer(1, 0.1*inch))
+        
+        # Decisions section
+        if data.get("decisions") and len(data["decisions"]) > 0:
+            story.append(Paragraph("Decisions", heading_style))
+            for decision in data["decisions"]:
+                story.append(Paragraph(f"• {_escape_html(decision)}", normal_style))
+                story.append(Spacer(1, 0.1*inch))
+            story.append(Spacer(1, 0.1*inch))
+        
+        # Follow-ups section
+        if data.get("follow_ups") and len(data["follow_ups"]) > 0:
+            story.append(Paragraph("Follow-ups", heading_style))
+            for followup in data["follow_ups"]:
+                story.append(Paragraph(f"• {_escape_html(followup)}", normal_style))
+                story.append(Spacer(1, 0.1*inch))
+        
+        # Build PDF
+        doc.build(story)
+        pdf_buffer.seek(0)
+        return pdf_buffer.getvalue()
+        
+    except ImportError:
+        raise Exception(
+            "reportlab is not installed. Please install it with: pip install reportlab")
+    except Exception as e:
+        raise Exception(f"PDF generation failed: {str(e)}")
+
+
+def _escape_html(text: str) -> str:
+    """Escape HTML special characters for safe PDF rendering"""
+    if not text:
+        return ""
+    return (str(text)
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace('"', "&quot;")
+            .replace("'", "&#x27;"))
+
+
+# Export Endpoints
+@app.post("/api/export/markdown")
+async def export_markdown(request: AnalyzeResponse):
+    """Export meeting notes as Markdown"""
+    if request.status != "success" or not request.data:
+        raise HTTPException(status_code=400, detail="No data to export")
+
+    md_content = generate_markdown(request.data)
+
+    return Response(
+        content=md_content,
+        media_type="text/markdown",
+        headers={
+            "Content-Disposition": f'attachment; filename="meeting-notes-{datetime.now().strftime("%Y%m%d-%H%M%S")}.md"'
+        }
+    )
+
+
+@app.post("/api/export/json")
+async def export_json(request: AnalyzeResponse):
+    """Export meeting notes as JSON"""
+    if request.status != "success" or not request.data:
+        raise HTTPException(status_code=400, detail="No data to export")
+
+    json_content = json.dumps(request.data, indent=2, ensure_ascii=False)
+
+    return Response(
+        content=json_content,
+        media_type="application/json",
+        headers={
+            "Content-Disposition": f'attachment; filename="meeting-notes-{datetime.now().strftime("%Y%m%d-%H%M%S")}.json"'
+        }
+    )
+
+
+@app.post("/api/export/pdf")
+async def export_pdf(request: AnalyzeResponse):
+    """Export meeting notes as PDF"""
+    if request.status != "success" or not request.data:
+        raise HTTPException(status_code=400, detail="No data to export")
+
+    try:
+        pdf_bytes = generate_pdf(request.data)
+
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="meeting-notes-{datetime.now().strftime("%Y%m%d-%H%M%S")}.pdf"'
+            }
+        )
+    except Exception as e:
+        error_msg = str(e)
+        # Provide helpful error message
+        if "reportlab" in error_msg.lower() or not PDF_AVAILABLE:
+            error_msg = "PDF export requires reportlab. Install it with: pip install reportlab"
+        elif "PDF generation failed" in error_msg:
+            # Extract the actual error from the nested exception
+            error_msg = error_msg.replace("PDF generation failed: ", "")
+        raise HTTPException(
+            status_code=500, detail=error_msg)
 
 
 if __name__ == "__main__":

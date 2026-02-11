@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -208,8 +209,45 @@
             font-style: italic;
             padding: 12px 0;
         }
+
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e5e7eb;
+            flex-wrap: wrap;
+        }
+
+        .export-btn {
+            background: #10b981;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .export-btn:hover {
+            background: #059669;
+        }
+
+        .export-btn.secondary {
+            background: #6b7280;
+        }
+
+        .export-btn.secondary:hover {
+            background: #4b5563;
+        }
     </style>
 </head>
+
 <body>
     <h1>Smart Meeting Notes Generator</h1>
     <p class="subtitle">Transform your meeting transcripts into structured, actionable notes</p>
@@ -229,17 +267,21 @@
     <div id="loading" class="loading">Processing your meeting notes... This may take 10-30 seconds.</div>
     <div id="error" class="error"></div>
     <div id="results" class="results"></div>
+    <div id="exportButtons" class="export-buttons" style="display: none;"></div>
 
     <script>
+        // Store current results data for export
+        let currentResultsData = null;
+
         // Analyze text from textarea
         async function analyzeText() {
             const text = document.getElementById('textInput').value.trim();
-            
+
             if (!text) {
                 showError('Please enter some text to analyze');
                 return;
             }
-            
+
             if (text.length < 10) {
                 showError('Text must be at least 10 characters long');
                 return;
@@ -276,7 +318,7 @@
         async function analyzeFile() {
             const fileInput = document.getElementById('fileInput');
             const file = fileInput.files[0];
-            
+
             if (!file) {
                 showError('Please select a file to upload');
                 return;
@@ -313,12 +355,15 @@
         function displayResults(data) {
             // Handle both response formats: {data: {...}} or direct {...}
             const results = data.data || data;
-            
+
             // Check for error in response
             if (results.error) {
                 showError(results.error || 'An error occurred during analysis');
                 return;
             }
+
+            // Store results data for export
+            currentResultsData = data;
 
             let html = '<h2>✓ Meeting Notes Processed Successfully</h2>';
 
@@ -376,6 +421,214 @@
 
             document.getElementById('results').innerHTML = html;
             document.getElementById('results').style.display = 'block';
+
+            // Show export buttons
+            showExportButtons();
+        }
+
+        // Show export buttons
+        function showExportButtons() {
+            const exportButtonsDiv = document.getElementById('exportButtons');
+            exportButtonsDiv.innerHTML = `
+                <button class="export-btn" onclick="exportMarkdown()">
+                    📄 Export Markdown
+                </button>
+                <button class="export-btn" onclick="exportJSON()">
+                    📋 Export JSON
+                </button>
+                <button class="export-btn" onclick="exportPDF()">
+                    📑 Export PDF
+                </button>
+                <button class="export-btn secondary" onclick="copyToClipboard()">
+                    📋 Copy to Clipboard
+                </button>
+            `;
+            exportButtonsDiv.style.display = 'flex';
+        }
+
+        // Export functions
+        async function exportMarkdown() {
+            if (!currentResultsData) {
+                showError('No data to export');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/export/markdown', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(currentResultsData)
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to export Markdown');
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `meeting-notes-${new Date().toISOString().slice(0, 10)}.md`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            } catch (error) {
+                showError('Failed to export Markdown: ' + error.message);
+            }
+        }
+
+        async function exportJSON() {
+            if (!currentResultsData) {
+                showError('No data to export');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/export/json', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(currentResultsData)
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to export JSON');
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `meeting-notes-${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            } catch (error) {
+                showError('Failed to export JSON: ' + error.message);
+            }
+        }
+
+        async function exportPDF() {
+            if (!currentResultsData) {
+                showError('No data to export');
+                return;
+            }
+
+            try {
+                setLoading(true);
+                const response = await fetch('/api/export/pdf', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(currentResultsData)
+                });
+
+                if (!response.ok) {
+                    // Try to get error message from response
+                    let errorMsg = 'Failed to export PDF';
+                    try {
+                        const errorData = await response.json();
+                        errorMsg = errorData.detail || errorData.error || errorMsg;
+                    } catch (e) {
+                        errorMsg = `Failed to export PDF (Status: ${response.status})`;
+                    }
+                    throw new Error(errorMsg);
+                }
+
+                const blob = await response.blob();
+
+                // Check if blob is actually a PDF or an error message
+                if (blob.type === 'application/json' || blob.size < 100) {
+                    // Might be an error response
+                    const text = await blob.text();
+                    try {
+                        const errorData = JSON.parse(text);
+                        throw new Error(errorData.detail || errorData.error || 'Failed to export PDF');
+                    } catch (e) {
+                        throw new Error('Failed to export PDF: ' + text);
+                    }
+                }
+
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `meeting-notes-${new Date().toISOString().slice(0, 10)}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            } catch (error) {
+                showError('Failed to export PDF: ' + error.message);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function copyToClipboard() {
+            if (!currentResultsData) {
+                showError('No data to copy');
+                return;
+            }
+
+            try {
+                // Generate markdown text for clipboard
+                const results = currentResultsData.data || currentResultsData;
+                let text = 'Meeting Notes\n';
+                text += `Generated on ${new Date().toLocaleString()}\n\n`;
+
+                if (results.summary) {
+                    text += `SUMMARY\n${results.summary}\n\n`;
+                }
+
+                if (results.action_items && results.action_items.length > 0) {
+                    text += 'ACTION ITEMS\n';
+                    results.action_items.forEach(item => {
+                        text += `- ${item.task || 'Untitled task'}`;
+                        if (item.owner) text += ` (Owner: ${item.owner})`;
+                        if (item.due_date) text += ` (Due: ${item.due_date})`;
+                        text += '\n';
+                    });
+                    text += '\n';
+                }
+
+                if (results.decisions && results.decisions.length > 0) {
+                    text += 'DECISIONS\n';
+                    results.decisions.forEach(decision => {
+                        text += `- ${decision}\n`;
+                    });
+                    text += '\n';
+                }
+
+                if (results.follow_ups && results.follow_ups.length > 0) {
+                    text += 'FOLLOW-UPS\n';
+                    results.follow_ups.forEach(followup => {
+                        text += `- ${followup}\n`;
+                    });
+                }
+
+                await navigator.clipboard.writeText(text);
+
+                // Show success message - find the button that was clicked
+                const buttons = document.querySelectorAll('.export-btn');
+                const copyBtn = Array.from(buttons).find(btn => btn.textContent.includes('Copy to Clipboard'));
+                if (copyBtn) {
+                    const originalText = copyBtn.textContent;
+                    copyBtn.textContent = '✓ Copied!';
+                    copyBtn.style.background = '#10b981';
+                    setTimeout(() => {
+                        copyBtn.textContent = originalText;
+                        copyBtn.style.background = '';
+                    }, 2000);
+                }
+            } catch (error) {
+                showError('Failed to copy to clipboard: ' + error.message);
+            }
         }
 
         // Utility functions
@@ -383,7 +636,7 @@
             const loadingEl = document.getElementById('loading');
             const textBtn = document.getElementById('analyzeTextBtn');
             const fileBtn = document.getElementById('analyzeFileBtn');
-            
+
             loadingEl.style.display = loading ? 'block' : 'none';
             textBtn.disabled = loading;
             fileBtn.disabled = loading;
@@ -401,6 +654,8 @@
 
         function hideResults() {
             document.getElementById('results').style.display = 'none';
+            document.getElementById('exportButtons').style.display = 'none';
+            currentResultsData = null;
         }
 
         function escapeHtml(text) {
@@ -413,4 +668,5 @@
         }
     </script>
 </body>
+
 </html>
