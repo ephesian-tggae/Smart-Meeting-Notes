@@ -16,7 +16,12 @@ A FastAPI web application that analyzes meeting transcripts and extracts structu
   - Export to JSON (.json) - structured data for integrations
   - Export to PDF (.pdf) - shareable document format
   - Copy to clipboard - quick sharing
-- Clean, simple web interface
+- **Modern, interactive web interface:**
+  - Animated background with floating particles
+  - Smooth entrance animations and transitions
+  - Confetti celebration when results appear
+  - Glassmorphism design with gradient backgrounds
+  - Responsive design for all devices
 - RESTful API endpoints
 
 ## Setup

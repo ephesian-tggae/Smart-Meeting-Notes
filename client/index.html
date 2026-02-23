@@ -13,141 +13,463 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 20px;
-            background: #f9fafb;
-            color: #111827;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #1a202c;
             line-height: 1.6;
+            position: relative;
+            overflow-x: hidden;
         }
 
-        h1 {
-            color: #2563EB;
-            margin-bottom: 10px;
-            font-size: 2rem;
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
 
-        .subtitle {
-            color: #6b7280;
-            margin-bottom: 30px;
-        }
-
-        .input-section {
-            background: white;
-            padding: 24px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-        }
-
-        .input-section h2 {
-            margin-bottom: 16px;
-            color: #374151;
-            font-size: 1.25rem;
-        }
-
-        input[type="file"] {
-            margin-bottom: 12px;
-            padding: 8px;
-            border: 1px solid #d1d5db;
-            border-radius: 4px;
+        /* Animated Background Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
-            font-size: 14px;
+            height: 100%;
+            pointer-events: none !important;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 20s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-100vh) translateX(100px) rotate(360deg);
+            }
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            color: white;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            letter-spacing: -1px;
+            background: linear-gradient(45deg, #fff, #f0f0f0, #fff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s linear infinite;
+        }
+
+        @keyframes shimmer {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        .header .subtitle {
+            font-size: 1.25rem;
+            opacity: 0.95;
+            font-weight: 400;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: cardPop 0.6s ease-out backwards;
+            position: relative;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+
+        @keyframes cardPop {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(30px) rotateX(10deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0) rotateX(0deg);
+            }
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.2);
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card h2 span {
+            font-size: 2rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
         }
 
         textarea {
             width: 100%;
-            min-height: 200px;
-            padding: 12px;
-            border: 1px solid #d1d5db;
-            border-radius: 4px;
+            min-height: 240px;
+            padding: 20px;
+            border: 2px solid transparent;
+            border-radius: 16px;
             font-family: inherit;
-            font-size: 14px;
+            font-size: 15px;
             resize: vertical;
+            transition: all 0.3s;
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, #667eea, #764ba2) border-box;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 11;
         }
 
         textarea:focus {
             outline: none;
-            border-color: #2563EB;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            border-color: transparent;
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.3);
+            transform: scale(1.01);
         }
 
-        button {
-            background: #2563EB;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 4px;
+        input[type="file"] {
+            width: 100%;
+            padding: 20px;
+            border: 3px dashed #cbd5e0;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            font-size: 15px;
             cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            margin-top: 12px;
-            transition: background 0.2s;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 11;
         }
 
-        button:hover:not(:disabled) {
-            background: #1d4ed8;
+        input[type="file"]:hover {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #fff 0%, #f7fafc 100%);
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
         }
 
-        button:disabled {
-            background: #9ca3af;
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 36px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 20px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            z-index: 11;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .btn:disabled {
+            background: #a0aec0;
             cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .btn span {
+            position: relative;
+            z-index: 1;
         }
 
         .loading {
-            color: #2563EB;
-            padding: 16px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 60px;
             text-align: center;
             display: none;
-            background: white;
-            border-radius: 8px;
-            margin: 20px 0;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin: 30px 0;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.3s;
+            position: relative;
+            z-index: 10;
         }
 
-        .loading::before {
-            content: "⏳ ";
-            margin-right: 8px;
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(102, 126, 234, 0.2);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 24px;
+            position: relative;
+        }
+
+        .loading-spinner::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border: 5px solid transparent;
+            border-top-color: #764ba2;
+            border-radius: 50%;
+            animation: spin 1.2s linear infinite reverse;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .loading-text {
+            color: #4a5568;
+            font-size: 18px;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
         }
 
         .error {
-            color: #dc2626;
-            padding: 12px 16px;
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            border-radius: 4px;
-            margin: 20px 0;
+            background: linear-gradient(135deg, #fed7d7 0%, #fc8181 100%);
+            color: #c53030;
+            padding: 20px 24px;
+            border-radius: 16px;
+            margin: 30px 0;
             display: none;
+            border-left: 5px solid #e53e3e;
+            font-weight: 600;
+            box-shadow: 0 8px 25px rgba(229, 62, 62, 0.3);
+            animation: shake 0.5s;
+            position: relative;
+            z-index: 10;
         }
 
-        .error::before {
-            content: "⚠️ ";
-            margin-right: 8px;
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
         }
 
         .results {
-            background: white;
-            padding: 24px;
-            border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 50px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
             display: none;
-            margin-top: 20px;
+            margin-top: 30px;
+            animation: resultsPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        @keyframes resultsPop {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(50px) rotateY(10deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0) rotateY(0deg);
+            }
+        }
+
+        .results::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            to { left: 100%; }
         }
 
         .results h2 {
-            color: #111827;
-            margin-bottom: 20px;
-            font-size: 1.5rem;
+            color: #2d3748;
+            margin-bottom: 40px;
+            font-size: 2rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .results h2::before {
+            content: "✨";
+            font-size: 2.5rem;
+            animation: rotate 2s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
 
         .results h3 {
-            color: #374151;
-            margin-top: 24px;
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #e5e7eb;
-            font-size: 1.125rem;
+            color: #4a5568;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 3px solid #e2e8f0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+
+        .results h3:nth-child(2) { animation-delay: 0.1s; }
+        .results h3:nth-child(4) { animation-delay: 0.2s; }
+        .results h3:nth-child(6) { animation-delay: 0.3s; }
+        .results h3:nth-child(8) { animation-delay: 0.4s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .results h3:first-of-type {
@@ -155,9 +477,15 @@
         }
 
         .summary-text {
-            padding: 12px 0;
-            line-height: 1.7;
-            color: #374151;
+            padding: 24px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 16px;
+            line-height: 1.9;
+            color: #4a5568;
+            font-size: 16px;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            animation: fadeInUp 0.6s ease-out 0.2s backwards;
         }
 
         .action-items-list,
@@ -169,107 +497,280 @@
         }
 
         .action-item {
-            padding: 12px;
-            background: #f9fafb;
-            border-radius: 4px;
-            margin-bottom: 8px;
-            border-left: 3px solid #2563EB;
+            padding: 20px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 12px;
+            margin-bottom: 16px;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: slideInRight 0.5s ease-out backwards;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-item:nth-child(1) { animation-delay: 0.1s; }
+        .action-item:nth-child(2) { animation-delay: 0.2s; }
+        .action-item:nth-child(3) { animation-delay: 0.3s; }
+        .action-item:nth-child(4) { animation-delay: 0.4s; }
+        .action-item:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .action-item:hover {
+            transform: translateX(8px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            border-left-width: 8px;
         }
 
         .action-item strong {
-            color: #111827;
+            color: #2d3748;
             display: block;
-            margin-bottom: 6px;
+            margin-bottom: 10px;
+            font-size: 16px;
+            font-weight: 700;
         }
 
         .action-item .meta {
-            color: #6b7280;
-            font-size: 13px;
-            margin-top: 4px;
-        }
-
-        .action-item .meta:not(:last-child) {
-            margin-bottom: 2px;
+            color: #718096;
+            font-size: 14px;
+            margin-top: 8px;
+            display: flex;
+            gap: 20px;
         }
 
         .decision-item,
         .followup-item {
-            padding: 10px 0;
-            border-bottom: 1px solid #f3f4f6;
-            color: #374151;
+            padding: 18px 20px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            color: #4a5568;
+            border-left: 4px solid #48bb78;
+            transition: all 0.3s;
+            animation: fadeInUp 0.5s ease-out backwards;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
         }
 
-        .decision-item:last-child,
-        .followup-item:last-child {
-            border-bottom: none;
+        .decision-item:nth-child(1),
+        .followup-item:nth-child(1) { animation-delay: 0.1s; }
+        .decision-item:nth-child(2),
+        .followup-item:nth-child(2) { animation-delay: 0.2s; }
+        .decision-item:nth-child(3),
+        .followup-item:nth-child(3) { animation-delay: 0.3s; }
+
+        .decision-item:hover,
+        .followup-item:hover {
+            background: linear-gradient(135deg, #edf2f7 0%, #e2e8f0 100%);
+            transform: translateX(8px) scale(1.01);
+            box-shadow: 0 6px 20px rgba(72, 187, 120, 0.2);
         }
 
         .empty-state {
-            color: #9ca3af;
+            color: #a0aec0;
             font-style: italic;
-            padding: 12px 0;
+            padding: 30px;
+            text-align: center;
+            background: #f7fafc;
+            border-radius: 12px;
+            font-size: 16px;
         }
 
         .export-buttons {
             display: flex;
-            gap: 10px;
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 2px solid #e5e7eb;
+            gap: 16px;
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 3px solid #e2e8f0;
             flex-wrap: wrap;
+            animation: fadeInUp 0.6s ease-out 0.5s backwards;
         }
 
         .export-btn {
-            background: #10b981;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
             color: white;
-            padding: 8px 16px;
+            padding: 14px 28px;
             border: none;
-            border-radius: 4px;
+            border-radius: 12px;
             cursor: pointer;
-            font-size: 13px;
-            font-weight: 500;
-            transition: background 0.2s;
+            font-size: 15px;
+            font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(72, 187, 120, 0.4);
+            position: relative;
+            overflow: hidden;
+            z-index: 11;
+        }
+
+        .export-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .export-btn:hover::before {
+            width: 300px;
+            height: 300px;
         }
 
         .export-btn:hover {
-            background: #059669;
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(72, 187, 120, 0.5);
         }
 
         .export-btn.secondary {
-            background: #6b7280;
+            background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+            box-shadow: 0 6px 20px rgba(113, 128, 234, 0.4);
         }
 
         .export-btn.secondary:hover {
-            background: #4b5563;
+            box-shadow: 0 10px 30px rgba(113, 128, 234, 0.5);
+        }
+
+        .export-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Confetti Animation */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            position: absolute;
+            left: 50%;
+            animation: confetti-fall 3s linear forwards;
+            z-index: 1000;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .export-buttons {
+                flex-direction: column;
+            }
+
+            .export-btn {
+                width: 100%;
+                justify-content: center;
+            }
         }
     </style>
 </head>
 
 <body>
-    <h1>Smart Meeting Notes Generator</h1>
-    <p class="subtitle">Transform your meeting transcripts into structured, actionable notes</p>
+    <!-- Animated Background Particles -->
+    <div class="particles" id="particles"></div>
 
-    <div class="input-section">
-        <h2>📝 Paste Meeting Notes</h2>
-        <textarea id="textInput" placeholder="Paste your meeting transcript here..."></textarea>
-        <button id="analyzeTextBtn" onclick="analyzeText()">Analyze Text</button>
+    <div class="container">
+        <div class="header">
+            <h1>Smart Meeting Notes Generator</h1>
+            <p class="subtitle">Transform your meeting transcripts into structured, actionable notes</p>
+        </div>
+
+        <div class="card">
+            <h2><span>📝</span> Paste Meeting Notes</h2>
+            <textarea id="textInput" placeholder="Paste your meeting transcript here...&#10;&#10;Example:&#10;Team meeting on Q4 planning. John will prepare the budget by Friday. Sarah agreed to review the marketing strategy. We decided to launch the new feature in January."></textarea>
+            <button class="btn" id="analyzeTextBtn" onclick="analyzeText()">
+                <span>🔍</span> Analyze Text
+            </button>
+        </div>
+
+        <div class="card">
+            <h2><span>📁</span> Upload File</h2>
+            <input type="file" id="fileInput" accept=".txt,.md,.docx">
+            <button class="btn" id="analyzeFileBtn" onclick="analyzeFile()">
+                <span>📤</span> Analyze File
+            </button>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Processing your meeting notes... This may take 10-30 seconds.</div>
+        </div>
+
+        <div id="error" class="error"></div>
+
+        <div id="results" class="results"></div>
+        <div id="exportButtons" class="export-buttons" style="display: none;"></div>
     </div>
-
-    <div class="input-section">
-        <h2>📁 Upload File</h2>
-        <input type="file" id="fileInput" accept=".txt,.md,.docx">
-        <button id="analyzeFileBtn" onclick="analyzeFile()">Analyze File</button>
-    </div>
-
-    <div id="loading" class="loading">Processing your meeting notes... This may take 10-30 seconds.</div>
-    <div id="error" class="error"></div>
-    <div id="results" class="results"></div>
-    <div id="exportButtons" class="export-buttons" style="display: none;"></div>
 
     <script>
+        // Create animated background particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Create confetti effect
+        function createConfetti() {
+            const colors = ['#667eea', '#764ba2', '#f093fb', '#48bb78', '#f6ad55', '#fc8181'];
+            const confettiCount = 100;
+
+            for (let i = 0; i < confettiCount; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.top = '-10px';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.width = (5 + Math.random() * 10) + 'px';
+                    confetti.style.height = (5 + Math.random() * 10) + 'px';
+                    confetti.style.animationDuration = (2 + Math.random() * 3) + 's';
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    document.body.appendChild(confetti);
+
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 5000);
+                }, i * 20);
+            }
+        }
+
+        // Initialize particles on load
+        createParticles();
+
         // Store current results data for export
         let currentResultsData = null;
 
@@ -365,7 +866,10 @@
             // Store results data for export
             currentResultsData = data;
 
-            let html = '<h2>✓ Meeting Notes Processed Successfully</h2>';
+            // Create confetti celebration!
+            createConfetti();
+
+            let html = '<h2>Meeting Notes Processed Successfully</h2>';
 
             // Summary section
             html += '<h3>📋 Summary</h3>';
@@ -379,14 +883,19 @@
             html += '<h3>✅ Action Items</h3>';
             if (results.action_items && results.action_items.length > 0) {
                 html += '<ul class="action-items-list">';
-                results.action_items.forEach(item => {
-                    html += '<li class="action-item">';
+                results.action_items.forEach((item, index) => {
+                    html += '<li class="action-item" style="animation-delay: ' + (index * 0.1) + 's">';
                     html += `<strong>${escapeHtml(item.task || 'Untitled task')}</strong>`;
+                    let metaHtml = '<div class="meta">';
                     if (item.owner) {
-                        html += `<div class="meta">Owner: ${escapeHtml(item.owner)}</div>`;
+                        metaHtml += `<span>👤 ${escapeHtml(item.owner)}</span>`;
                     }
                     if (item.due_date) {
-                        html += `<div class="meta">Due Date: ${escapeHtml(item.due_date)}</div>`;
+                        metaHtml += `<span>📅 ${escapeHtml(item.due_date)}</span>`;
+                    }
+                    metaHtml += '</div>';
+                    if (item.owner || item.due_date) {
+                        html += metaHtml;
                     }
                     html += '</li>';
                 });
@@ -399,8 +908,8 @@
             html += '<h3>🎯 Decisions</h3>';
             if (results.decisions && results.decisions.length > 0) {
                 html += '<ul class="decisions-list">';
-                results.decisions.forEach(decision => {
-                    html += `<li class="decision-item">${escapeHtml(decision)}</li>`;
+                results.decisions.forEach((decision, index) => {
+                    html += `<li class="decision-item" style="animation-delay: ${index * 0.1}s">${escapeHtml(decision)}</li>`;
                 });
                 html += '</ul>';
             } else {
@@ -411,8 +920,8 @@
             html += '<h3>📌 Follow-ups</h3>';
             if (results.follow_ups && results.follow_ups.length > 0) {
                 html += '<ul class="followups-list">';
-                results.follow_ups.forEach(followup => {
-                    html += `<li class="followup-item">${escapeHtml(followup)}</li>`;
+                results.follow_ups.forEach((followup, index) => {
+                    html += `<li class="followup-item" style="animation-delay: ${index * 0.1}s">${escapeHtml(followup)}</li>`;
                 });
                 html += '</ul>';
             } else {
@@ -431,16 +940,16 @@
             const exportButtonsDiv = document.getElementById('exportButtons');
             exportButtonsDiv.innerHTML = `
                 <button class="export-btn" onclick="exportMarkdown()">
-                    📄 Export Markdown
+                    <span>📄</span> Export Markdown
                 </button>
                 <button class="export-btn" onclick="exportJSON()">
-                    📋 Export JSON
+                    <span>📋</span> Export JSON
                 </button>
                 <button class="export-btn" onclick="exportPDF()">
-                    📑 Export PDF
+                    <span>📑</span> Export PDF
                 </button>
                 <button class="export-btn secondary" onclick="copyToClipboard()">
-                    📋 Copy to Clipboard
+                    <span>📋</span> Copy to Clipboard
                 </button>
             `;
             exportButtonsDiv.style.display = 'flex';
@@ -530,7 +1039,6 @@
                 });
 
                 if (!response.ok) {
-                    // Try to get error message from response
                     let errorMsg = 'Failed to export PDF';
                     try {
                         const errorData = await response.json();
@@ -543,9 +1051,7 @@
 
                 const blob = await response.blob();
 
-                // Check if blob is actually a PDF or an error message
                 if (blob.type === 'application/json' || blob.size < 100) {
-                    // Might be an error response
                     const text = await blob.text();
                     try {
                         const errorData = JSON.parse(text);
@@ -577,7 +1083,6 @@
             }
 
             try {
-                // Generate markdown text for clipboard
                 const results = currentResultsData.data || currentResultsData;
                 let text = 'Meeting Notes\n';
                 text += `Generated on ${new Date().toLocaleString()}\n\n`;
@@ -614,15 +1119,14 @@
 
                 await navigator.clipboard.writeText(text);
 
-                // Show success message - find the button that was clicked
                 const buttons = document.querySelectorAll('.export-btn');
                 const copyBtn = Array.from(buttons).find(btn => btn.textContent.includes('Copy to Clipboard'));
                 if (copyBtn) {
-                    const originalText = copyBtn.textContent;
-                    copyBtn.textContent = '✓ Copied!';
-                    copyBtn.style.background = '#10b981';
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<span>✓</span> Copied!';
+                    copyBtn.style.background = 'linear-gradient(135deg, #48bb78 0%, #38a169 100%)';
                     setTimeout(() => {
-                        copyBtn.textContent = originalText;
+                        copyBtn.innerHTML = originalText;
                         copyBtn.style.background = '';
                     }, 2000);
                 }
@@ -644,7 +1148,7 @@
 
         function showError(message) {
             const errorEl = document.getElementById('error');
-            errorEl.textContent = message;
+            errorEl.textContent = '⚠️ ' + message;
             errorEl.style.display = 'block';
         }
 
